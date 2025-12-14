@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @file firestore.rules
+     *
+     * @description
+     * This ruleset establishes a security model with two primary access patterns:
+     * 1. User-Owned Data: User profiles are stored in `/users/{userId}` and are strictly private. Only the authenticated owner of a profile can read or write to their own data. This prevents data leakage and unauthorized modifications between users.
+     * 2. Role-Based Admin Management: The `/sweets` collection is a public catalog, readable by anyone. However, all write operations (creating, updating, deleting sweets) are restricted to administrators. A user's admin status is determined by the existence of a corresponding document in the `/roles_admin` collection, providing a centralized and efficient way to manage permissions.
+     *
+     * @philosophy
+     * Core Philosophy: A dual-model approach combining strict user-ownership for private data with a role-based system for managing shared, public-facing data.
+     * Data Structure:
+     *   - /users/{userId}: Private user profile documents.
+     *   - /sweets/{sweetId}: Publicly readable sweet catalog information.
+     *   - /roles_admin/{userId}: A lookup collection where the existence of a document signifies a user has admin privileges.
+     * Key Security Decisions:
+     *   - User Enumeration is disabled by disallowing list operations on the `/users` collection.
+     *   - Admin roles are managed via a dedicated, client-read-only collection (`/roles_admin`) to prevent client-side privilege escalation.
+     *   - The `/sweets` catalog is publicly readable to support browsing by all users, including those not signed in.
+     *   - All write operations are gated behind authentication and proper authorization checks.
+     */
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the document exists and the user is the owner.
+     * Used for safe update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Checks if the requesting user has an admin role.
+     * Admin status is determined by the existence of a document in the /roles_admin collection.
+     * This is a performant check that does not require reading document data.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * On create, ensures the document's internal `id` field matches the user's auth UID from the path.
+     * This enforces relational integrity from the moment of creation.
+     */
+    function ensuresUserDataConsistencyOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * On update, ensures the document's internal `id` field is immutable.
+     * This prevents re-assigning a user document to a different user.
+     */
+    function ensuresUserDataConsistencyOnUpdate() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (get) A user (auth.uid='user123') can get their own document at /users/user123.
+     * @allow (create) A new user (auth.uid='user123') can create their profile at /users/user123.
+     * @deny (list) No user can list all documents in the /users collection to prevent user enumeration.
+     * @deny (get) A user (auth.uid='user456') cannot get another user's document at /users/user123.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && ensuresUserDataConsistencyOnCreate(userId);
+      allow update: if isExistingOwner(userId) && ensuresUserDataConsistencyOnUpdate();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to the public catalog of sweets.
+     * @path /sweets/{sweetId}
+     * @allow (get, list) Any user, including anonymous users, can read the sweet catalog.
+     * @allow (create) An admin user can create a new sweet document.
+     * @deny (update) A regular, non-admin user cannot update a sweet document.
+     * @deny (delete) A regular, non-admin user cannot delete a sweet document.
+     * @principle Public read access with role-based write restrictions (Admin-Only).
+     */
+    match /sweets/{sweetId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description A private collection used as a lookup table to identify admins.
+     * @path /roles_admin/{userId}
+     * @allow (get) No client can read this collection directly. Rules use `exists()` for checks.
+     * @deny (create) A user cannot grant themselves admin privileges.
+     * @deny (delete) A user cannot revoke admin privileges.
+     * @principle Secures role-management data by making it read-only for all clients, assuming roles are managed by a trusted server process.
+     */
+    match /roles_admin/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

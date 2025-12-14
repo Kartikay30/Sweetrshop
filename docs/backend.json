@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the SweetSpot system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (USER or ADMIN)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "role"
+      ]
+    },
+    "Sweet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Sweet",
+      "type": "object",
+      "description": "Represents a sweet item in the SweetSpot system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Sweet entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the sweet."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the sweet."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the sweet."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the sweet in stock."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "price",
+        "quantity"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Uses path-based ownership for data privacy.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/sweets/{sweetId}",
+        "definition": {
+          "entityName": "Sweet",
+          "schema": {
+            "$ref": "#/backend/entities/Sweet"
+          },
+          "description": "Stores sweet items.  Admin users manage these.",
+          "params": [
+            {
+              "name": "sweetId",
+              "description": "The unique identifier for the sweet."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "role",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Documents in this collection indicate admin roles. Existence of document is sufficient, content is ignored.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be secure, scalable, and easily debuggable, following the core design principles and strategy mandates. It avoids hierarchical authorization dependencies to ensure atomic operations and easy debugging.  Authorization Independence is achieved by storing roles in the database and relying solely on `request.auth.uid` for authorization. Structural Segregation is used to maintain a homogeneous security posture within each collection. Access Modeling is standardized, with dedicated collections used for global roles. The design accounts for all application requirements, including user authentication, sweet browsing and searching, admin sweet management, inventory management, purchase handling, and role-based authorization.\n\nSpecifically, the `users/{userId}` collection stores user profiles.  The `userId` is used to manage user data, as we use path based ownership.  The `sweets` collection stores sweet information, managed by admins. Admins are identified by the presence of their `uid` in the `/roles_admin/{uid}` collection, which enables us to list all sweets regardless of the role that created them, which is a valid QAP. The absence of `get()` calls in the security rules ensures Authorization Independence."
+  }
+}
