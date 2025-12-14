@@ -28,6 +28,10 @@ export function LoginForm() {
 
   const handleSignIn = async () => {
     setError(null);
+    if (!email || !password) {
+      setError("Email and password cannot be empty.");
+      return;
+    }
     try {
       initiateEmailSignIn(auth, email, password);
     } catch (e: any) {
@@ -37,6 +41,10 @@ export function LoginForm() {
 
   const handleSignUp = async () => {
     setError(null);
+    if (!email || !password) {
+      setError("Email and password cannot be empty.");
+      return;
+    }
     try {
       initiateEmailSignUp(auth, email, password);
     } catch (e: any) {
