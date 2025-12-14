@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "1",
+      "description": "A box of assorted chocolate truffles.",
+      "imageUrl": "https://images.unsplash.com/photo-1583480241328-87b2795fbb8f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjaG9jb2xhdGUlMjB0cnVmZmxlc3xlbnwwfHx8fDE3NjU2Nzc1NDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chocolate truffles"
+    },
+    {
+      "id": "2",
+      "description": "A pile of colorful gummy bears.",
+      "imageUrl": "https://images.unsplash.com/photo-1547097465-21d286cfd973?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxndW1teSUyMGJlYXJzfGVufDB8fHx8MTc2NTYzNjc1NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gummy bears"
+    },
+    {
+      "id": "3",
+      "description": "A stack of colorful French macarons.",
+      "imageUrl": "https://images.unsplash.com/photo-1733424785136-cc410eefe391?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZnJlbmNoJTIwbWFjYXJvbnN8ZW58MHx8fHwxNzY1NzE5MzQ3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "french macarons"
+    },
+    {
+      "id": "4",
+      "description": "A vanilla cupcake with pink frosting and sprinkles.",
+      "imageUrl": "https://images.unsplash.com/photo-1728130887856-9b0b8765c52b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxmcm9zdGVkJTIwY3VwY2FrZXxlbnwwfHx8fDE3NjU3MTkzNDd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "frosted cupcake"
+    },
+    {
+      "id": "5",
+      "description": "A large rainbow swirl lollipop.",
+      "imageUrl": "https://images.unsplash.com/photo-1651248340393-9ebeaee08e29?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzd2lybCUyMGxvbGxpcG9wfGVufDB8fHx8MTc2NTcxOTM0N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "swirl lollipop"
+    },
+    {
+      "id": "6",
+      "description": "A slice of New York cheesecake with a cherry on top.",
+      "imageUrl": "https://images.unsplash.com/photo-1716579870046-878e4d3f7c28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzbGljZSUyMGNoZWVzZWNha2V8ZW58MHx8fHwxNzY1NjkwODY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "slice cheesecake"
+    },
+    {
+      "id": "7",
+      "description": "A freshly baked butter croissant.",
+      "imageUrl": "https://images.unsplash.com/photo-1597528673850-e27492b0335f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxidXR0ZXIlMjBjcm9pc3NhbnR8ZW58MHx8fHwxNzY1NzE5MzQ3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "butter croissant"
+    },
+    {
+      "id": "8",
+      "description": "A chocolate-glazed donut with sprinkles.",
+      "imageUrl": "https://images.unsplash.com/photo-1709384357762-48812ab41732?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxnbGF6ZWQlMjBkb251dHxlbnwwfHx8fDE3NjU3MTkzNDd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "glazed donut"
+    },
+    {
+      "id": "9",
+      "description": "A red velvet cake slice.",
+      "imageUrl": "https://images.unsplash.com/photo-1518893063132-36e46dbe2428?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyZWQlMjB2ZWx2ZXR8ZW58MHx8fHwxNzY1NzE5MzQ3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "red velvet"
+    },
+    {
+      "id": "10",
+      "description": "A collection of assorted cookies.",
+      "imageUrl": "https://images.unsplash.com/photo-1753826366864-a6d419e2988e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhc3NvcnRlZCUyMGNvb2tpZXN8ZW58MHx8fHwxNzY1NzE5MzQ3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "assorted cookies"
+    }
+  ]
 }
