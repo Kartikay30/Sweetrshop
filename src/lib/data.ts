@@ -1,4 +1,4 @@
-import { Sweet } from './definitions';
+import { Sweet, CartItem } from './definitions';
 import { PlaceHolderImages } from './placeholder-images';
 
 let sweets: Sweet[] = [
@@ -94,6 +94,8 @@ let sweets: Sweet[] = [
   },
 ];
 
+let cart: CartItem[] = [];
+
 // NOTE: This is a mock database. Changes will not persist across server restarts.
 // In a real application, you would use a database like MongoDB or PostgreSQL.
 
@@ -164,4 +166,28 @@ export async function restockSweet(id: string, amount: number): Promise<Sweet | 
     }
     sweet.quantity += amount;
     return sweet;
+}
+
+export async function getCart(): Promise<CartItem[]> {
+  await new Promise(resolve => setTimeout(resolve, 100));
+  return cart;
+}
+
+export async function addToCart(sweetId: string): Promise<{ success: boolean; message: string }> {
+  const sweet = await getSweetById(sweetId);
+  if (!sweet) {
+    return { success: false, message: 'Sweet not found.' };
+  }
+  if (sweet.quantity === 0) {
+    return { success: false, message: `${sweet.name} is sold out.` };
+  }
+
+  const cartItem = cart.find(item => item.sweetId === sweetId);
+  if (cartItem) {
+    cartItem.quantity += 1;
+  } else {
+    cart.push({ sweetId: sweetId, quantity: 1, sweet: sweet });
+  }
+
+  return { success: true, message: `Added ${sweet.name} to cart.` };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { handlePurchase } from '@/lib/actions';
+import { handleAddToCart } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from './ui/button';
 import { ShoppingCart } from 'lucide-react';
@@ -16,10 +16,10 @@ function SubmitButton({ isSoldOut }: { isSoldOut: boolean }) {
       disabled={isSoldOut || pending}
       aria-disabled={isSoldOut || pending}
     >
-      {pending ? 'Processing...' : (
+      {pending ? 'Adding...' : (
         <>
           <ShoppingCart className="mr-2 h-4 w-4" />
-          Purchase
+          Add to Cart
         </>
       )}
     </Button>
@@ -29,16 +29,16 @@ function SubmitButton({ isSoldOut }: { isSoldOut: boolean }) {
 export default function PurchaseButton({ sweetId, isSoldOut }: { sweetId: string, isSoldOut: boolean }) {
   const { toast } = useToast();
 
-  const purchaseAction = async () => {
-    const result = await handlePurchase(sweetId);
+  const addToCartAction = async () => {
+    const result = await handleAddToCart(sweetId);
     if (result.success) {
       toast({
-        title: 'Purchase Successful!',
+        title: 'Added to Cart!',
         description: result.message,
       });
     } else {
       toast({
-        title: 'Purchase Failed',
+        title: 'Could not add to cart',
         description: result.message,
         variant: 'destructive',
       });
@@ -46,7 +46,7 @@ export default function PurchaseButton({ sweetId, isSoldOut }: { sweetId: string
   };
   
   return (
-    <form action={purchaseAction} className="w-full">
+    <form action={addToCartAction} className="w-full">
       <SubmitButton isSoldOut={isSoldOut} />
     </form>
   );

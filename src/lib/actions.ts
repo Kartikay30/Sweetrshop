@@ -8,7 +8,24 @@ import {
   updateSweet as update,
   deleteSweet as remove,
   restockSweet as restock,
+  addToCart as addCart,
 } from './data';
+
+export async function handleAddToCart(sweetId: string) {
+  if (!sweetId) {
+    return { success: false, message: 'Sweet ID is missing.' };
+  }
+  try {
+    const result = await addCart(sweetId);
+    if (result.success) {
+      revalidatePath('/');
+    }
+    return result;
+  } catch (error) {
+    return { success: false, message: 'An unexpected error occurred.' };
+  }
+}
+
 
 export async function handlePurchase(sweetId: string) {
   if (!sweetId) {

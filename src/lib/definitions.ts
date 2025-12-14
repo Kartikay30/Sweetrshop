@@ -7,3 +7,9 @@ export type Sweet = {
   imageUrl: string;
   imageHint: string;
 };
+
+export type CartItem = {
+  sweetId: string;
+  quantity: number;
+  sweet: Sweet;
+};

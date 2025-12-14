@@ -14,6 +14,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import CartDrawer from './CartDrawer';
+
 
 function UserNav() {
   const { user, isUserLoading } = useUser();
@@ -100,7 +102,8 @@ export default function Header() {
             </Link>
           )}
         </nav>
-        <div className="flex items-center justify-end space-x-4">
+        <div className="flex items-center justify-end space-x-2">
+          <CartDrawer />
           <UserNav />
         </div>
       </div>
