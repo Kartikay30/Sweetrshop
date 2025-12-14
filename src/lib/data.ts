@@ -1,3 +1,5 @@
+'use server';
+
 import { getAuth } from 'firebase/auth';
 import {
   collection,
@@ -14,6 +16,7 @@ import {
   getFirestore,
 } from 'firebase/firestore';
 import { Sweet, CartItem } from './definitions';
+import { initializeFirebase } from '@/firebase';
 
 // This is a mock database. In a real app, you would fetch from Firestore.
 // The Firestore logic is not fully implemented here for brevity.
@@ -30,8 +33,12 @@ const mockSweets: Sweet[] = [
     { id: '10', name: 'Assorted Cookies', category: 'Cookie', price: 8.99, quantity: 35, imageUrl: 'https://picsum.photos/seed/10/400/300', imageHint: 'assorted cookies' },
 ];
 
+function getDb() {
+  return initializeFirebase().firestore;
+}
+
 export async function getSweets(filters: { query?: string, category?: string } = {}): Promise<Sweet[]> {
-  const db = getFirestore();
+  const db = getDb();
   const sweetsCol = collection(db, 'sweets');
   
   let q = query(sweetsCol);
@@ -67,14 +74,14 @@ export async function getSweets(filters: { query?: string, category?: string } =
 }
 
 export async function getSweetById(id: string): Promise<Sweet | undefined> {
-  const db = getFirestore();
+  const db = getDb();
   const sweetDoc = await getDoc(doc(db, 'sweets', id));
   return sweetDoc.exists() ? { id: sweetDoc.id, ...sweetDoc.data() } as Sweet : undefined;
 }
 
 
 export async function addSweet(sweetData: Omit<Sweet, 'id' | 'imageUrl' | 'imageHint'>): Promise<Sweet> {
-    const db = getFirestore();
+    const db = getDb();
     const newDocRef = doc(collection(db, 'sweets'));
     const newSweet: Sweet = {
         ...sweetData,
@@ -87,7 +94,7 @@ export async function addSweet(sweetData: Omit<Sweet, 'id' | 'imageUrl' | 'image
 }
 
 export async function updateSweet(id: string, updates: Partial<Omit<Sweet, 'id'>>): Promise<Sweet | null> {
-    const db = getFirestore();
+    const db = getDb();
     const sweetRef = doc(db, 'sweets', id);
     await updateDoc(sweetRef, updates);
     const updatedDoc = await getDoc(sweetRef);
@@ -95,13 +102,13 @@ export async function updateSweet(id: string, updates: Partial<Omit<Sweet, 'id'>
 }
 
 export async function deleteSweet(id: string): Promise<{ success: boolean }> {
-    const db = getFirestore();
+    const db = getDb();
     await deleteDoc(doc(db, 'sweets', id));
     return { success: true };
 }
 
 export async function restockSweet(id: string, amount: number): Promise<Sweet | null> {
-    const db = getFirestore();
+    const db = getDb();
     const sweetRef = doc(db, 'sweets', id);
     await updateDoc(sweetRef, {
         quantity: increment(amount)
@@ -115,7 +122,7 @@ export async function getCart(): Promise<CartItem[]> {
   const user = auth.currentUser;
   if (!user) return [];
 
-  const db = getFirestore();
+  const db = getDb();
   const cartCol = collection(db, 'users', user.uid, 'cart');
   const cartSnapshot = await getDocs(cartCol);
   
@@ -139,7 +146,7 @@ export async function addToCart(sweetId: string): Promise<{ success: boolean; me
     return { success: false, message: 'You must be logged in to add items to the cart.' };
   }
 
-  const db = getFirestore();
+  const db = getDb();
   
   try {
     const result = await runTransaction(db, async (transaction) => {
@@ -176,7 +183,7 @@ export async function removeFromCart(sweetId: string): Promise<{ success: boolea
         return { success: false, message: 'You must be logged in.' };
     }
 
-    const db = getFirestore();
+    const db = getDb();
     const cartRef = doc(db, 'users', user.uid, 'cart', sweetId);
 
     try {

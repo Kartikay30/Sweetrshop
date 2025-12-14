@@ -1,4 +1,6 @@
-'use client';
+// IMPORTANT: We need to make sure that this file is not a client component
+// because it is used by server components. We can't use 'use server' here
+// because it's also used by client components.
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
