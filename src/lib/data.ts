@@ -49,11 +49,9 @@ export async function getSweets(filters: { query?: string, category?: string } =
   const snapshot = await getDocs(q);
   
   if (snapshot.empty) {
-    // If there's nothing in Firestore, populate with mock data
-    for (const sweet of mockSweets) {
-        await setDoc(doc(db, 'sweets', sweet.id), sweet);
-    }
-    return mockSweets;
+    // If there's nothing in Firestore, return an empty array.
+    // Sweets should be added from the Admin Panel.
+    return [];
   }
 
   const sweets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sweet));
