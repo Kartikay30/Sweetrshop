@@ -5,6 +5,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from './ui/button';
 import { ShoppingCart } from 'lucide-react';
 import { useFormStatus } from 'react-dom';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 function SubmitButton({ isSoldOut }: { isSoldOut: boolean }) {
   const { pending } = useFormStatus();
@@ -28,8 +30,14 @@ function SubmitButton({ isSoldOut }: { isSoldOut: boolean }) {
 
 export default function PurchaseButton({ sweetId, isSoldOut }: { sweetId: string, isSoldOut: boolean }) {
   const { toast } = useToast();
+  const { user } = useUser();
+  const router = useRouter();
 
   const addToCartAction = async () => {
+    if (!user) {
+        router.push('/login');
+        return;
+    }
     const result = await handleAddToCart(sweetId);
     if (result.success) {
       toast({

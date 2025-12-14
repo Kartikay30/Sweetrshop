@@ -60,6 +60,26 @@
         "price",
         "quantity"
       ]
+    },
+    "CartItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CartItem",
+      "type": "object",
+      "description": "Represents an item in a user's shopping cart.",
+      "properties": {
+        "sweetId": {
+          "type": "string",
+          "description": "The ID of the sweet in the cart."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the sweet in the cart."
+        }
+      },
+      "required": [
+        "sweetId",
+        "quantity"
+      ]
     }
   },
   "auth": {
@@ -98,6 +118,26 @@
             {
               "name": "sweetId",
               "description": "The unique identifier for the sweet."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/cart/{cartItemId}",
+        "definition": {
+          "entityName": "CartItem",
+          "schema": {
+            "$ref": "#/backend/entities/CartItem"
+          },
+          "description": "Stores items in a user's shopping cart. User can only access their own cart.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "cartItemId",
+              "description": "The unique identifier for the cart item (usually the sweet ID)."
             }
           ]
         }

@@ -3,12 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import {
-  purchaseSweet as purchase,
   addSweet as add,
   updateSweet as update,
   deleteSweet as remove,
   restockSweet as restock,
   addToCart as addCart,
+  removeFromCart as removeCart,
 } from './data';
 
 export async function handleAddToCart(sweetId: string) {
@@ -18,7 +18,7 @@ export async function handleAddToCart(sweetId: string) {
   try {
     const result = await addCart(sweetId);
     if (result.success) {
-      revalidatePath('/');
+      revalidatePath('/'); // Revalidates the cart implicitly by re-triggering queries
     }
     return result;
   } catch (error) {
@@ -26,22 +26,19 @@ export async function handleAddToCart(sweetId: string) {
   }
 }
 
-
-export async function handlePurchase(sweetId: string) {
-  if (!sweetId) {
-    return { success: false, message: 'Sweet ID is missing.' };
-  }
-
-  try {
-    const result = await purchase(sweetId);
-    if (result.success) {
-      revalidatePath('/');
-      revalidatePath('/admin');
+export async function removeFromCart(sweetId: string) {
+    if (!sweetId) {
+        return { success: false, message: 'Sweet ID is missing.' };
     }
-    return result;
-  } catch (error) {
-    return { success: false, message: 'An unexpected error occurred.' };
-  }
+    try {
+        const result = await removeCart(sweetId);
+        if (result.success) {
+            revalidatePath('/');
+        }
+        return result;
+    } catch (error) {
+        return { success: false, message: 'An unexpected error occurred.' };
+    }
 }
 
 const SweetSchema = z.object({

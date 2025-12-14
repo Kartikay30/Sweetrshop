@@ -94,6 +94,17 @@ service cloud.firestore {
       allow create: if isOwner(userId) && ensuresUserDataConsistencyOnCreate(userId);
       allow update: if isExistingOwner(userId) && ensuresUserDataConsistencyOnUpdate();
       allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Controls access to a user's shopping cart.
+       * @path /users/{userId}/cart/{cartItemId}
+       * @allow (read, write) A user can read and write to their own cart.
+       * @deny (read, write) A user cannot access another user's cart.
+       * @principle Enforces user-owned cart data.
+       */
+      match /cart/{cartItemId} {
+        allow read, write: if isOwner(userId);
+      }
     }
 
     /**
