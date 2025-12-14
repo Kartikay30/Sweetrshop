@@ -54,15 +54,9 @@ export async function getSweets(filters: { query?: string, category?: string } =
   const snapshot = await getDocs(query(sweetsCol));
   
   if (snapshot.empty) {
-    // If there's nothing in Firestore, seed it with mock data.
-    // In a real production app, this might be handled by a separate seeding script
-    // or an admin-only function. For this starter, we'll seed it here for convenience.
-    console.log('No sweets found, seeding database...');
-    await seedDatabase();
-    // After seeding, fetch again
-    const newSnapshot = await getDocs(query(sweetsCol));
-    const sweets = newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sweet));
-    return filterSweets(sweets, filters);
+    // If there's nothing in Firestore, return the mock data directly.
+    // An admin should be responsible for seeding the database.
+    return filterSweets(mockSweets, filters);
   }
 
   const sweets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sweet));
@@ -89,7 +83,12 @@ function filterSweets(sweets: Sweet[], filters: { query?: string, category?: str
 export async function getSweetById(id: string): Promise<Sweet | undefined> {
   const db = getDb();
   const sweetDoc = await getDoc(doc(db, 'sweets', id));
-  return sweetDoc.exists() ? { id: sweetDoc.id, ...doc.data() } as Sweet : undefined;
+  if (sweetDoc.exists()) {
+    return { id: sweetDoc.id, ...sweetDoc.data() } as Sweet;
+  }
+  
+  // Fallback to mock data if not in Firestore
+  return mockSweets.find(s => s.id === id);
 }
 
 
@@ -168,7 +167,11 @@ export async function addToCart(sweetId: string): Promise<{ success: boolean; me
 
       const sweetDoc = await transaction.get(sweetRef);
       if (!sweetDoc.exists() || sweetDoc.data().quantity === 0) {
-        throw new Error('This sweet is sold out.');
+        // Also check mock data as a fallback for quantity
+        const mockSweet = mockSweets.find(s => s.id === sweetId);
+        if(!mockSweet || mockSweet.quantity === 0) {
+          throw new Error('This sweet is sold out.');
+        }
       }
       
       const cartDoc = await transaction.get(cartRef);
@@ -178,7 +181,7 @@ export async function addToCart(sweetId: string): Promise<{ success: boolean; me
         transaction.set(cartRef, { sweetId: sweetId, quantity: 1 });
       }
       
-      return { sweetName: sweetDoc.data().name };
+      return { sweetName: sweetDoc.exists() ? sweetDoc.data().name : mockSweets.find(s=>s.id===sweetId)!.name };
     });
 
     return { success: true, message: `Added ${result.sweetName} to cart.` };
