@@ -66,7 +66,7 @@ async function SweetsList({ query, category }: { query: string, category: string
   );
 }
 
-export default function Home({
+export default async function Home({
   searchParams,
 }: {
   searchParams?: {

@@ -14,48 +14,62 @@ import {
   where,
   increment,
   getFirestore,
+  writeBatch,
 } from 'firebase/firestore';
 import { Sweet, CartItem } from './definitions';
 import { initializeFirebase } from '@/firebase';
+import { PlaceHolderImages } from './placeholder-images';
 
 // This is a mock database. In a real app, you would fetch from Firestore.
 // The Firestore logic is not fully implemented here for brevity.
-const mockSweets: Sweet[] = [
-    { id: '1', name: 'Chocolate Truffles', category: 'Chocolate', price: 12.99, quantity: 25, imageUrl: 'https://picsum.photos/seed/1/400/300', imageHint: 'chocolate truffles' },
-    { id: '2', name: 'Gummy Bears', category: 'Candy', price: 5.99, quantity: 50, imageUrl: 'https://picsum.photos/seed/2/400/300', imageHint: 'gummy bears' },
-    { id: '3', name: 'French Macarons', category: 'Pastry', price: 15.00, quantity: 15, imageUrl: 'https://picsum.photos/seed/3/400/300', imageHint: 'french macarons' },
-    { id: '4', name: 'Vanilla Cupcake', category: 'Cake', price: 3.50, quantity: 30, imageUrl: 'https://picsum.photos/seed/4/400/300', imageHint: 'frosted cupcake' },
-    { id: '5', name: 'Rainbow Lollipop', category: 'Candy', price: 2.00, quantity: 100, imageUrl: 'https://picsum.photos/seed/5/400/300', imageHint: 'swirl lollipop' },
-    { id: '6', name: 'NY Cheesecake', category: 'Cake', price: 6.50, quantity: 10, imageUrl: 'https://picsum.photos/seed/6/400/300', imageHint: 'slice cheesecake' },
-    { id: '7', name: 'Butter Croissant', category: 'Pastry', price: 4.00, quantity: 0, imageUrl: 'https://picsum.photos/seed/7/400/300', imageHint: 'butter croissant' },
-    { id: '8', name: 'Glazed Donut', category: 'Pastry', price: 2.50, quantity: 40, imageUrl: 'https://picsum.photos/seed/8/400/300', imageHint: 'glazed donut' },
-    { id: '9', name: 'Red Velvet Slice', category: 'Cake', price: 7.00, quantity: 12, imageUrl: 'https://picsum.photos/seed/9/400/300', imageHint: 'red velvet' },
-    { id: '10', name: 'Assorted Cookies', category: 'Cookie', price: 8.99, quantity: 35, imageUrl: 'https://picsum.photos/seed/10/400/300', imageHint: 'assorted cookies' },
-];
+const mockSweets: Sweet[] = PlaceHolderImages.map((p, i) => ({
+  id: p.id,
+  name: p.description,
+  category: ['Chocolate', 'Candy', 'Pastry', 'Cake', 'Cookie'][i % 5],
+  price: parseFloat(((i + 1) * 2.5).toFixed(2)),
+  quantity: (i + 1) * 5,
+  imageUrl: p.imageUrl,
+  imageHint: p.imageHint,
+}));
 
 function getDb() {
   return initializeFirebase().firestore;
+}
+
+async function seedDatabase() {
+    const db = getDb();
+    const batch = writeBatch(db);
+    mockSweets.forEach((sweet) => {
+        const docRef = doc(db, 'sweets', sweet.id);
+        batch.set(docRef, sweet);
+    });
+    await batch.commit();
+    console.log('SweetSpot database seeded!');
 }
 
 export async function getSweets(filters: { query?: string, category?: string } = {}): Promise<Sweet[]> {
   const db = getDb();
   const sweetsCol = collection(db, 'sweets');
   
-  let q = query(sweetsCol);
-
-  // In a real app, you'd add Firestore query filters here based on `filters.query` and `filters.category`
-  // For simplicity, we're returning all sweets for now.
-  
-  const snapshot = await getDocs(q);
+  const snapshot = await getDocs(query(sweetsCol));
   
   if (snapshot.empty) {
-    // If there's nothing in Firestore, return an empty array.
-    // Sweets should be added from the Admin Panel.
-    return [];
+    // If there's nothing in Firestore, seed it with mock data.
+    // In a real production app, this might be handled by a separate seeding script
+    // or an admin-only function. For this starter, we'll seed it here for convenience.
+    console.log('No sweets found, seeding database...');
+    await seedDatabase();
+    // After seeding, fetch again
+    const newSnapshot = await getDocs(query(sweetsCol));
+    const sweets = newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sweet));
+    return filterSweets(sweets, filters);
   }
 
   const sweets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sweet));
+  return filterSweets(sweets, filters);
+}
 
+function filterSweets(sweets: Sweet[], filters: { query?: string, category?: string }): Sweet[] {
   let filteredSweets = sweets;
 
   if (filters.query) {
@@ -71,10 +85,11 @@ export async function getSweets(filters: { query?: string, category?: string } =
   return filteredSweets;
 }
 
+
 export async function getSweetById(id: string): Promise<Sweet | undefined> {
   const db = getDb();
   const sweetDoc = await getDoc(doc(db, 'sweets', id));
-  return sweetDoc.exists() ? { id: sweetDoc.id, ...sweetDoc.data() } as Sweet : undefined;
+  return sweetDoc.exists() ? { id: sweetDoc.id, ...doc.data() } as Sweet : undefined;
 }
 
 
