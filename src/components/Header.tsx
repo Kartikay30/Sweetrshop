@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from './ui/button';
-import { Candy, LogIn, LogOut, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { Candy, LogIn, LogOut } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { getAuth, signOut } from 'firebase/auth';
 import {

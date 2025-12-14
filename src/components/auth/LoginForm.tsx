@@ -5,12 +5,30 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth, useUser } from '@/firebase';
 import {
-  initiateEmailSignIn,
-  initiateEmailSignUp,
-  initiateAnonymousSignIn,
-} from '@/firebase/non-blocking-login';
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInAnonymously,
+  AuthError,
+} from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+
+// Helper to get a user-friendly error message
+function getFirebaseAuthErrorMessage(error: AuthError): string {
+  switch (error.code) {
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+      return 'Invalid email or password.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists.';
+    case 'auth/weak-password':
+      return 'The password is too weak. Please use at least 6 characters.';
+    default:
+      return 'An unknown error occurred. Please try again.';
+  }
+}
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -26,41 +44,30 @@ export function LoginForm() {
     }
   }, [user, router]);
 
-  const handleSignIn = async () => {
+  const handleAuthAction = async (action: 'signIn' | 'signUp' | 'anonymous') => {
     setError(null);
-    if (!email || !password) {
-      setError("Email and password cannot be empty.");
+    if ((action === 'signIn' || action === 'signUp') && (!email || !password)) {
+      setError('Email and password cannot be empty.');
       return;
     }
-    try {
-      initiateEmailSignIn(auth, email, password);
-    } catch (e: any) {
-      setError(e.message);
-    }
-  };
 
-  const handleSignUp = async () => {
-    setError(null);
-    if (!email || !password) {
-      setError("Email and password cannot be empty.");
-      return;
-    }
     try {
-      initiateEmailSignUp(auth, email, password);
+      if (action === 'signIn') {
+        await signInWithEmailAndPassword(auth, email, password);
+      } else if (action === 'signUp') {
+        await createUserWithEmailAndPassword(auth, email, password);
+      } else {
+        await signInAnonymously(auth);
+      }
+      router.push('/');
     } catch (e: any) {
-      setError(e.message);
+      if (e.name === 'FirebaseError') {
+        setError(getFirebaseAuthErrorMessage(e));
+      } else {
+        setError('An unexpected error occurred.');
+      }
     }
   };
-  
-  const handleAnonymousSignIn = async () => {
-    setError(null);
-    try {
-      initiateAnonymousSignIn(auth);
-    } catch (e: any) {
-      setError(e.message);
-    }
-  };
-
 
   return (
     <div className="grid gap-4">
@@ -89,10 +96,10 @@ export function LoginForm() {
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <div className="grid grid-cols-2 gap-2">
-        <Button onClick={handleSignIn}>Sign In</Button>
-        <Button onClick={handleSignUp} variant="outline">Sign Up</Button>
+        <Button onClick={() => handleAuthAction('signIn')}>Sign In</Button>
+        <Button onClick={() => handleAuthAction('signUp')} variant="outline">Sign Up</Button>
       </div>
-      <Button onClick={handleAnonymousSignIn} variant="secondary" className="w-full">
+      <Button onClick={() => handleAuthAction('anonymous')} variant="secondary" className="w-full">
         Sign In Anonymously
       </Button>
     </div>
